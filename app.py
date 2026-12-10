@@ -5,7 +5,7 @@ import streamlit as st
 MODEL_ID = "Katie792/isom5160-web-attack-detector"
 REVISION = "cc374e8563245a4355e82a97d52584ab1f27faa8"
 STUDENT_ID = "21358125"
-PATCH = "Patch v5"
+PATCH = "Patch v6"
 MAX_TOKENS = 256
 MAX_CHARACTERS = 20_000
 REVIEW_ADVICE = {
@@ -23,6 +23,7 @@ def load_classifier():
         token = st.secrets.get("HF_TOKEN", False)
     except FileNotFoundError:
         token = False
+    print("Model access: " + ("Streamlit secret" if token else "anonymous"), flush=True)
     return pipeline(
         "text-classification", model=MODEL_ID, tokenizer=MODEL_ID, revision=REVISION,
         device="cpu", model_kwargs={"low_cpu_mem_usage": False}, token=token,
@@ -56,10 +57,11 @@ def main():
     st.set_page_config(page_title="Web request classifier")
     st.title("Web request classifier")
     st.caption(f"ISOM5160 Homework 3 · Student ID {STUDENT_ID}")
-    st.write("Enter one request or log entry for the bank security team to review.")
+    st.write("The sample below is a request parameter: `id=777` identifies record 777. "
+             "Click Classify to try it, or replace it with one web request or log entry.")
     with st.form("request_review"):
         request_text = st.text_area(
-            "Request or log entry", height=120, placeholder="GET /accounts/summary HTTP/1.1"
+            "Request or log entry", value="id=777", height=100,
         )
         st.caption(f"The model reads the first {MAX_TOKENS} tokens, including special tokens.")
         submitted = st.form_submit_button("Classify")
