@@ -1,4 +1,4 @@
-"""Classify web requests for the ISOM5160 bank SOC teaching prototype."""
+"""Classify a web request or log entry as Benign or Payload."""
 
 import streamlit as st
 
